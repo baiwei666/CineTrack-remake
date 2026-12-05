@@ -1,6 +1,6 @@
 [package]
 name = "cinetrack"
-version = "1.0.0"
+version = "2.0.0"
 description = "CineTrack - 个人观影追踪应用"
 authors = ["CineTrack"]
 edition = "2021"

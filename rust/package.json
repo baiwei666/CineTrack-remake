@@ -1,7 +1,7 @@
 {
   "name": "cinetrack",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "CineTrack - 个人观影追踪 (Rust / Tauri 2)",
   "scripts": {
