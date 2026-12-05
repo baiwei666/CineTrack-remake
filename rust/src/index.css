@@ -1,0 +1,510 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   设计令牌 —— 夜景玻璃拟态
+   深色为规范基准（深墨夜景 + 香槟金单一强调色），
+   浅色为同结构的「日光玻璃」变体：组件只依赖变量，无需写两套样式。
+   ========================================================================== */
+
+:root {
+  /* 表面 */
+  --night-deep: #060a13;
+  --night: #0b1322;
+  --night-steel: #16233a;
+
+  /* 结构线 / 次级信息 */
+  --moon-steel: #33517a;
+  --moonlight: #7c9cc4;
+
+  /* 唯一强调色 */
+  --champagne: #e4b863;
+  --champagne-strong: #f0c878;
+  --on-champagne: #060a13;
+
+  /* 玻璃 */
+  --glass-fill: rgba(255, 255, 255, 0.08);
+  --glass-soft-fill: rgba(255, 255, 255, 0.05);
+  --glass-raised: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-strong: rgba(255, 255, 255, 0.3);
+
+  /* 文字 */
+  --ink: #ffffff;
+  --ink-soft: #dce7f4;
+  --muted: #7c9cc4;
+  --dim: #4f6d92;
+
+  /* 三层阴影：外层深影 + 顶边内高光 + 底边内暗缘 */
+  --shadow-glass: 0 16px 40px rgba(3, 7, 18, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(2, 6, 16, 0.35);
+  --shadow-glass-hover: 0 24px 64px rgba(3, 7, 18, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(2, 6, 16, 0.35);
+  --shadow-soft: 0 8px 24px rgba(3, 7, 18, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-glow: 0 12px 32px rgba(228, 184, 99, 0.25);
+
+  /* 玻璃背后的光斑 */
+  --orb-a: rgba(51, 81, 122, 0.9);
+  --orb-b: rgba(228, 184, 99, 0.34);
+  --orb-c: rgba(124, 156, 196, 0.3);
+
+  --ease-glass: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-glass: 500ms;
+}
+
+/* 浅色：同样的光学结构，只是换成白昼的光 */
+html:not(.dark) {
+  --night-deep: #e8eef7;
+  --night: #f4f8fd;
+  --night-steel: #ffffff;
+
+  --moon-steel: #b9c9dc;
+  --moonlight: #4a6c94;
+
+  --champagne: #b8862f;
+  --champagne-strong: #a2761f;
+  --on-champagne: #fffdf7;
+
+  --glass-fill: rgba(255, 255, 255, 0.62);
+  --glass-soft-fill: rgba(255, 255, 255, 0.45);
+  --glass-raised: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(15, 35, 60, 0.1);
+  --glass-border-strong: rgba(15, 35, 60, 0.2);
+
+  --ink: #0b1322;
+  --ink-soft: #23364f;
+  --muted: #4a6c94;
+  --dim: #7b93ae;
+
+  --shadow-glass: 0 16px 40px rgba(23, 43, 77, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(23, 43, 77, 0.06);
+  --shadow-glass-hover: 0 24px 64px rgba(23, 43, 77, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(23, 43, 77, 0.08);
+  --shadow-soft: 0 8px 24px rgba(23, 43, 77, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-glow: 0 12px 32px rgba(184, 134, 47, 0.22);
+
+  --orb-a: rgba(147, 180, 214, 0.5);
+  --orb-b: rgba(228, 184, 99, 0.28);
+  --orb-c: rgba(196, 214, 233, 0.5);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--night);
+    color: var(--ink);
+    font-family: 'Inter', 'SF Pro Display', ui-sans-serif, system-ui, -apple-system,
+      'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overscroll-behavior: none;
+  }
+
+  ::selection {
+    background: rgba(228, 184, 99, 0.28);
+    color: var(--ink);
+  }
+
+  /* 键盘可达性：统一焦点环 */
+  :focus-visible {
+    outline: 2px solid var(--champagne);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--moon-steel);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--moonlight);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* ---------- 玻璃面板：所有内容容器 ---------- */
+  .glass {
+    background-color: var(--glass-fill);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: var(--shadow-glass);
+    transition: background-color var(--dur-glass) var(--ease-glass),
+      border-color var(--dur-glass) var(--ease-glass), box-shadow var(--dur-glass) var(--ease-glass),
+      transform var(--dur-glass) var(--ease-glass);
+  }
+
+  /* 可交互面板：hover 升到 14% 填充、上浮 2px */
+  .glass-interactive:hover {
+    background-color: var(--glass-raised);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--shadow-glass-hover);
+    transform: translateY(-2px);
+  }
+
+  /* 轻量玻璃：统计块、次级容器 */
+  .glass-soft {
+    background-color: var(--glass-soft-fill);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
+    transition: background-color var(--dur-glass) var(--ease-glass),
+      border-color var(--dur-glass) var(--ease-glass), transform var(--dur-glass) var(--ease-glass);
+  }
+
+  .glass-soft-interactive:hover {
+    background-color: var(--glass-fill);
+    border-color: var(--glass-border-strong);
+    transform: translateY(-2px);
+  }
+
+  /* ---------- 香槟金主 CTA：全页只允许一个 ---------- */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--champagne);
+    color: var(--on-champagne);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background-color var(--dur-glass) var(--ease-glass),
+      transform var(--dur-glass) var(--ease-glass), box-shadow var(--dur-glass) var(--ease-glass);
+  }
+  .cta:hover {
+    background-color: var(--champagne-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-glow);
+  }
+  .cta:active {
+    transform: translateY(0);
+  }
+
+  /* ---------- 次级按钮 ---------- */
+  .btn-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 16px;
+    background-color: var(--glass-fill);
+    border: 1px solid var(--glass-border);
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    transition: background-color var(--dur-glass) var(--ease-glass),
+      border-color var(--dur-glass) var(--ease-glass), color var(--dur-glass) var(--ease-glass);
+  }
+  .btn-glass:hover {
+    background-color: var(--glass-raised);
+    border-color: var(--glass-border-strong);
+    color: var(--ink);
+  }
+
+  /* 无底色按钮 */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color var(--dur-glass) var(--ease-glass),
+      background-color var(--dur-glass) var(--ease-glass);
+  }
+  .btn-ghost:hover {
+    color: var(--ink);
+    background-color: var(--glass-fill);
+  }
+
+  /* ---------- 输入 / 选择 ---------- */
+  .input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background-color: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+    transition: border-color var(--dur-glass) var(--ease-glass),
+      box-shadow var(--dur-glass) var(--ease-glass);
+  }
+  .input::placeholder {
+    color: var(--moon-steel);
+  }
+  .input:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+  }
+  html:not(.dark) .input:focus {
+    border-color: rgba(15, 35, 60, 0.35);
+    box-shadow: 0 0 0 3px rgba(15, 35, 60, 0.06);
+  }
+
+  select.input {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) calc(50% + 2px), calc(100% - 13px) calc(50% + 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 36px;
+  }
+  select.input option {
+    background-color: var(--night-steel);
+    color: var(--ink);
+  }
+
+  /* ---------- 标签 / 胶囊 ---------- */
+  .label-caps {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass-soft-fill);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .chip-accent {
+    border-color: rgba(228, 184, 99, 0.35);
+    background-color: rgba(228, 184, 99, 0.12);
+    color: var(--champagne);
+  }
+
+  /* ---------- 侧栏导航 ---------- */
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color var(--dur-glass) var(--ease-glass),
+      background-color var(--dur-glass) var(--ease-glass),
+      border-color var(--dur-glass) var(--ease-glass);
+  }
+  .nav-item:hover {
+    color: var(--ink);
+    background-color: var(--glass-fill);
+  }
+  .nav-item-active {
+    color: var(--ink);
+    background-color: var(--glass-raised);
+    border-color: var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .nav-item-active svg {
+    color: var(--champagne);
+  }
+
+  /* ---------- 分段控件 ---------- */
+  .segment {
+    display: inline-flex;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 16px;
+    background-color: var(--glass-soft-fill);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  .segment-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--dur-glass) var(--ease-glass),
+      background-color var(--dur-glass) var(--ease-glass);
+  }
+  .segment-item:hover {
+    color: var(--ink);
+  }
+  .segment-item-active {
+    color: var(--ink);
+    background-color: var(--glass-raised);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(3, 7, 18, 0.35);
+  }
+
+  /* ---------- 弹层 ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(3, 7, 18, 0.62);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+  }
+
+  .modal-shell {
+    width: 100%;
+    background-color: rgba(11, 19, 34, 0.72);
+    backdrop-filter: blur(48px) saturate(180%);
+    -webkit-backdrop-filter: blur(48px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 32px;
+    box-shadow: 0 32px 80px rgba(3, 7, 18, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(2, 6, 16, 0.4);
+    color: var(--ink);
+  }
+  html:not(.dark) .modal-shell {
+    background-color: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 32px 80px rgba(23, 43, 77, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(23, 43, 77, 0.06);
+  }
+
+  .divider {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--glass-border) 20%,
+      var(--glass-border) 80%,
+      transparent
+    );
+  }
+
+  .track {
+    background-color: var(--glass-soft-fill);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+}
+
+@layer utilities {
+  .text-ink {
+    color: var(--ink);
+  }
+  .text-ink-soft {
+    color: var(--ink-soft);
+  }
+  .text-muted {
+    color: var(--muted);
+  }
+  .text-dim {
+    color: var(--dim);
+  }
+  .text-accent {
+    color: var(--champagne);
+  }
+  .bg-glass {
+    background-color: var(--glass-fill);
+  }
+  .bg-glass-soft {
+    background-color: var(--glass-soft-fill);
+  }
+  .bg-glass-raised {
+    background-color: var(--glass-raised);
+  }
+  .border-glass {
+    border-color: var(--glass-border);
+  }
+  .ease-glass {
+    transition-timing-function: var(--ease-glass);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 环境光：大半径柔光斑，固定于背景层 */
+  .ambient-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(90px);
+    will-change: transform;
+  }
+}
+
+/* 光斑缓慢漂移，让玻璃始终有「活的光」可折射 */
+@keyframes orb-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(64px, 44px, 0) scale(1.08);
+  }
+}
+
+@keyframes orb-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(-72px, -36px, 0) scale(1);
+  }
+}
+
+/* 尊重系统的「减少动态效果」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

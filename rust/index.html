@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineTrack</title>
+  <style>
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      /* IE and Edge */
+      scrollbar-width: none;
+      /* Firefox */
+    }
+
+    html,
+    body,
+    #root {
+      height: 100%;
+      margin: 0;
+    }
+
+    /* 关闭 WebView 默认的右键菜单与文本选中拖拽，更接近原生应用 */
+    body {
+      overscroll-behavior: none;
+      /* 与设计令牌 --night 一致，避免启动瞬间白闪 */
+      background: #0b1322;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/index.tsx"></script>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+{
+  "identifier": "default",
+  "description": "CineTrack 主窗口所需的原生能力",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-is-maximized",
+    "dialog:default"
+  ]
+}

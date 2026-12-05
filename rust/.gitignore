@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+*.local
+src-tauri/target
+*.log
+.DS_Store
+
+# Tauri 自动生成的权限 schema
+/gen/schemas
