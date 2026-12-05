@@ -7,4 +7,4 @@ src-tauri/target
 .DS_Store
 
 # Tauri 自动生成的权限 schema
-/gen/schemas
+src-tauri/gen/schemas
