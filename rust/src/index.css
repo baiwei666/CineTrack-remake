@@ -30,6 +30,12 @@
   --glass-border: rgba(255, 255, 255, 0.15);
   --glass-border-strong: rgba(255, 255, 255, 0.3);
 
+  /* 悬浮层（tooltip / popover）：必须压住背后的图片与光斑，
+     所以不用 8% 的玻璃填充，而是接近实心的夜色表面 */
+  --popover-fill: rgba(10, 17, 30, 0.95);
+  --popover-border: rgba(255, 255, 255, 0.18);
+  --popover-divider: rgba(255, 255, 255, 0.12);
+
   /* 文字 */
   --ink: #ffffff;
   --ink-soft: #dce7f4;
@@ -71,6 +77,10 @@ html:not(.dark) {
   --glass-raised: rgba(255, 255, 255, 0.82);
   --glass-border: rgba(15, 35, 60, 0.1);
   --glass-border-strong: rgba(15, 35, 60, 0.2);
+
+  --popover-fill: rgba(255, 255, 255, 0.97);
+  --popover-border: rgba(15, 35, 60, 0.14);
+  --popover-divider: rgba(15, 35, 60, 0.1);
 
   --ink: #0b1322;
   --ink-soft: #23364f;
@@ -382,6 +392,27 @@ html:not(.dark) {
     color: var(--ink);
     background-color: var(--glass-raised);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(3, 7, 18, 0.35);
+  }
+
+  /* ---------- 悬浮提示卡 ----------
+     与 .glass 的区别：这是一层「前景」，下方是任意内容（海报、剧照、光斑），
+     所以填充接近实心，只用极轻的模糊保留玻璃质感，确保正文对比度 ≥ 7:1 */
+  .popover {
+    background-color: var(--popover-fill);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--popover-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-glass);
+    color: var(--ink);
+  }
+  /* 指向触发元素的小箭头：与卡片同色，但不做模糊，避免边缘发灰 */
+  .popover-arrow {
+    background-color: var(--popover-fill);
+    border-color: var(--popover-border);
+  }
+  .popover-divider {
+    border-color: var(--popover-divider);
   }
 
   /* ---------- 弹层 ---------- */

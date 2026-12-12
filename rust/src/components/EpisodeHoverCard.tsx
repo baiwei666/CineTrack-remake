@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { formatDate } from '../utils';
 
 interface EpisodeHoverCardProps {
     children: React.ReactNode;
@@ -95,25 +96,29 @@ export default function EpisodeHoverCard({ children, episode, className }: Episo
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
-            <div className="w-80 bg-glass backdrop-blur-xl rounded-xl shadow-glass border border-glass p-4 relative pointer-events-auto transform-gpu">
-                <div className="text-sm font-bold text-ink mb-2 pb-2 border-b border-glass">
-                    <span className="mr-2">第 {episode.episode_number} 集</span>
-                    {episode.name}
+            <div className="w-80 popover p-4 relative pointer-events-auto transform-gpu">
+                <div className="flex items-baseline gap-2 mb-2.5 pb-2.5 border-b popover-divider">
+                    <span className="shrink-0 text-[11px] font-medium tracking-[0.12em] text-accent tabular">
+                        第 {episode.episode_number} 集
+                    </span>
+                    <h4 className="text-[14px] font-semibold text-ink leading-snug line-clamp-2">
+                        {episode.name}
+                    </h4>
                 </div>
 
-                <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-slate-700 pr-1">
+                <p className="text-[13px] text-ink-soft leading-[1.75] max-h-56 overflow-y-auto pr-1">
                     {episode.overview || '暂无简介'}
-                </div>
+                </p>
 
                 {episode.air_date && (
-                    <div className="mt-3 pt-2 text-xs text-dim border-t border-glass flex justify-end">
-                        首播: {episode.air_date}
+                    <div className="mt-2.5 pt-2 text-[11.5px] text-muted border-t popover-divider flex justify-end tabular">
+                        首播 {formatDate(episode.air_date)}
                     </div>
                 )}
 
                 {/* Box Arrow */}
                 <div
-                    className="absolute -bottom-2 w-4 h-4 bg-glass backdrop-blur-xl border-r border-b border-glass rotate-45 transform"
+                    className="absolute -bottom-2 w-4 h-4 popover-arrow border-r border-b rotate-45 transform"
                     style={{ left: coords.arrowOffset - 8 }} // -8 to center the 16px arrow
                 />
             </div>

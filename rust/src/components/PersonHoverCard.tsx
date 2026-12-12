@@ -63,20 +63,20 @@ export default function PersonHoverCard({ name, role, currentMovieId }: PersonHo
             }}
             className="absolute -translate-x-1/2 -translate-y-full mt-[-8px] pointer-events-auto" // Adjust placement to be above trigger
         >
-            <div className="w-64 bg-glass rounded-xl shadow-glass border border-gray-100 dark:border-slate-700 p-3 relative">
-                <div className="text-xs font-bold text-muted mb-2 px-1 flex justify-between uppercase tracking-wider">
+            <div className="w-64 popover p-3 relative">
+                <div className="text-[10px] font-medium tracking-[0.14em] text-muted mb-2 px-1 flex justify-between uppercase">
                     <span>{role === 'director' ? '执导作品' : '出演作品'} ({related.length})</span>
                 </div>
 
                 {related.length > 0 ? (
-                    <div className="space-y-2 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-slate-700 pr-1">
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                         {related.map(m => (
                             <Link
                                 key={m.id}
                                 to={`/movie/${m.id}`}
-                                className="flex items-center gap-3 p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 transition group"
+                                className="flex items-center gap-3 p-1.5 rounded-lg hover:bg-glass transition group"
                             >
-                                <div className="w-10 h-14 bg-slate-200 dark:bg-slate-700 rounded overflow-hidden shrink-0">
+                                <div className="w-10 h-14 bg-glass-soft rounded overflow-hidden shrink-0">
                                     {m.coverUrl ? (
                                         <img src={m.coverUrl} className="w-full h-full object-cover" />
                                     ) : (
@@ -84,25 +84,25 @@ export default function PersonHoverCard({ name, role, currentMovieId }: PersonHo
                                     )}
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="text-sm font-bold text-ink truncate group-hover:text-blue-500 transition">
+                                    <div className="text-[13px] font-semibold text-ink truncate group-hover:text-accent transition">
                                         {m.title}
                                     </div>
-                                    <div className="flex items-center gap-2 text-xs text-muted">
-                                        <span>{m.year}</span>
-                                        <span className="flex items-center gap-0.5 text-yellow-500"><Star size={10} fill="currentColor" /> {m.rating}</span>
+                                    <div className="flex items-center gap-2 text-[11px] text-ink-soft">
+                                        <span className="tabular">{m.year}</span>
+                                        <span className="flex items-center gap-0.5 text-accent"><Star size={10} fill="currentColor" /> <span className="tabular">{m.rating}</span></span>
                                     </div>
                                 </div>
                             </Link>
                         ))}
                     </div>
                 ) : (
-                    <div className="text-xs text-dim p-2 text-center italic">
+                    <div className="text-xs text-muted p-2 text-center italic">
                         库中暂无其他相关作品
                     </div>
                 )}
 
                 {/* Box Arrow (Visual Only) */}
-                <div className="absolute left-1/2 -ml-2 -bottom-2 w-4 h-4 bg-glass border-r border-b border-gray-100 dark:border-slate-700 rotate-45 transform" />
+                <div className="absolute left-1/2 -ml-2 -bottom-2 w-4 h-4 popover-arrow border-r border-b rotate-45 transform" />
             </div>
         </motion.div>
     );
