@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -23,9 +23,11 @@ export default function MovieDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        const container = document.getElementById('main-scroll');
+        if (container) container.scrollTop = 0;
         window.scrollTo(0, 0);
-    }, []);
+    }, [id]);
 
     const { movies, setMovies, appSettings } = useData();
     const movie = movies.find(m => m.id === id);

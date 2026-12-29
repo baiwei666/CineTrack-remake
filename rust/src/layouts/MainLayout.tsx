@@ -166,7 +166,7 @@ export default function MainLayout() {
                 </aside>
 
                 {/* 主内容 */}
-                <main className="flex-1 overflow-y-auto h-full px-4 md:px-8 pb-10">
+                <main id="main-scroll" className="flex-1 overflow-y-auto h-full px-4 md:px-8 pb-10">
                     <div className="mx-auto w-full max-w-page pt-1">
                         <Outlet context={{ setGlobalBackground }} />
                     </div>

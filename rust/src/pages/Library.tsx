@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
     List as ListIcon, Search, Files, Film, Star, Layers, Quote, Clock, Calendar,
@@ -64,15 +64,40 @@ export default function Library() {
                 setShowFilterPanel(true);
             }
         }
-
-        const savedScroll = sessionStorage.getItem('library_scroll_top');
-        if (savedScroll) {
-            setTimeout(() => window.scrollTo(0, parseInt(savedScroll)), 50);
-        }
     }, [searchParams, appSettings.savedViews]);
 
+    // 从详情页返回时恢复列表滚动位置（滚动发生在 MainLayout 的 main 容器上）
+    const [initialScrollTop] = useState<number>(() => {
+        const saved = sessionStorage.getItem('library_scroll_top');
+        if (!saved) return 0;
+        const parsed = parseInt(saved, 10);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    });
+
+    useLayoutEffect(() => {
+        sessionStorage.removeItem('library_scroll_top');
+        if (!initialScrollTop) return;
+
+        const container = document.getElementById('main-scroll');
+        if (!container) return;
+
+        const restore = () => {
+            container.scrollTop = initialScrollTop;
+        };
+        restore();
+        // 等布局/首帧渲染完成后再校正一次，避免被内容高度变化重置
+        const raf = requestAnimationFrame(restore);
+        const timer = window.setTimeout(restore, 80);
+        return () => {
+            cancelAnimationFrame(raf);
+            clearTimeout(timer);
+        };
+    }, [initialScrollTop]);
+
     const handleCardClick = (id: string) => {
-        sessionStorage.setItem('library_scroll_top', window.scrollY.toString());
+        const container = document.getElementById('main-scroll');
+        const scrollTop = container ? container.scrollTop : window.scrollY;
+        sessionStorage.setItem('library_scroll_top', String(scrollTop));
         navigate(`/movie/${id}`);
     };
 
@@ -180,13 +205,18 @@ export default function Library() {
     };
 
     const showFilters = activeTab === 'records' || !!viewingCollection;
+    const hasAdvancedFilter = showFilterPanel || advancedFilters.length > 0;
+
+    const accentActiveStyle = {
+        borderColor: 'rgba(228,184,99,0.4)',
+        backgroundColor: 'rgba(228,184,99,0.1)',
+    } as const;
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500">
-            {/* 头部：视图切换 + 筛选 */}
+            {/* 头部：标题 + 视图切换 + 筛选工具栏 */}
             <header className="glass p-6">
-                <div className="flex flex-col gap-5">
-                    <div className="flex flex-wrap items-center gap-4 justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
                         {viewingCollection ? (
                             <>
@@ -216,53 +246,77 @@ export default function Library() {
                                 </div>
                             </>
                         ) : (
-                            <>
-                                <div>
-                                    <p className="label-caps mb-2">Library</p>
+                            <div>
+                                <p className="label-caps mb-2">Library</p>
+                                <div className="flex items-center gap-3 min-w-0">
                                     <h1 className="text-heading text-ink whitespace-nowrap">全部记录</h1>
+                                    {activeTab === 'records' && (
+                                        <span className="chip tabular !px-3 !py-1.5 shrink-0">
+                                            {filteredMovies.length} 条记录
+                                        </span>
+                                    )}
                                 </div>
-                                <div className="segment">
-                                    <button
-                                        onClick={() => setActiveTab('records')}
-                                        className={`segment-item ${activeTab === 'records' ? 'segment-item-active' : ''}`}
-                                    >
-                                        <ListIcon size={15} /> 记录
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab('collections')}
-                                        className={`segment-item ${activeTab === 'collections' ? 'segment-item-active' : ''}`}
-                                    >
-                                        <Folder size={15} /> 合集
-                                    </button>
-                                </div>
-                            </>
+                            </div>
                         )}
                     </div>
-                    </div>
 
-                    {showFilters && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
-                            <div className="relative">
-                                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim" size={16} />
-                                <input
-                                    type="text"
-                                    placeholder="搜片名 / 演员 / 标签"
-                                    value={filters.search}
-                                    onChange={e => setFilters({ ...filters, search: e.target.value })}
-                                    className="input !pl-10"
-                                />
-                            </div>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                        {showFilters && (
                             <button
-                                onClick={() => setShowDuplicates(!showDuplicates)}
-                                className={`btn-glass ${showDuplicates ? '!text-accent' : ''}`}
-                                style={showDuplicates ? { borderColor: 'rgba(228,184,99,0.4)', backgroundColor: 'rgba(228,184,99,0.1)' } : undefined}
+                                onClick={() => setShowFilterPanel(!showFilterPanel)}
+                                className={`btn-glass !h-11 !px-4 text-[13px] ${hasAdvancedFilter ? '!text-accent' : ''}`}
+                                style={hasAdvancedFilter ? accentActiveStyle : undefined}
+                                aria-expanded={showFilterPanel}
                             >
-                                <Files size={15} /> 查重
+                                <Filter size={15} />
+                                {showFilterPanel ? '收起筛选' : '高级筛选'}
+                                {advancedFilters.length > 0 && (
+                                    <span
+                                        className="min-w-[18px] h-[18px] px-1 rounded-full text-[11px] tabular flex items-center justify-center"
+                                        style={{ backgroundColor: 'rgba(228,184,99,0.18)', color: 'var(--champagne)' }}
+                                    >
+                                        {advancedFilters.length}
+                                    </span>
+                                )}
                             </button>
+                        )}
+                        {!viewingCollection && (
+                            <div className="segment">
+                                <button
+                                    onClick={() => setActiveTab('records')}
+                                    className={`segment-item ${activeTab === 'records' ? 'segment-item-active' : ''}`}
+                                >
+                                    <ListIcon size={15} /> 记录
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('collections')}
+                                    className={`segment-item ${activeTab === 'collections' ? 'segment-item-active' : ''}`}
+                                >
+                                    <Folder size={15} /> 合集
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {showFilters && (
+                    <div className="mt-5 flex flex-col lg:flex-row lg:items-center gap-3">
+                        <div className="relative flex-1 min-w-0">
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim pointer-events-none" size={16} />
+                            <input
+                                type="text"
+                                placeholder="搜片名 / 演员 / 标签"
+                                value={filters.search}
+                                onChange={e => setFilters({ ...filters, search: e.target.value })}
+                                className="input !h-11 !py-0 !pl-10"
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
                             <select
                                 value={filters.sort}
                                 onChange={e => setFilters({ ...filters, sort: e.target.value as any })}
-                                className="input"
+                                className="input !h-11 !py-0 flex-1 basis-[160px] lg:flex-none lg:w-[188px]"
+                                aria-label="排序方式"
                             >
                                 <option value="added_desc">添加时间 · 新→旧</option>
                                 <option value="added_asc">添加时间 · 旧→新</option>
@@ -273,42 +327,36 @@ export default function Library() {
                                 <option value="year_desc">年份 · 新→旧</option>
                                 <option value="title_asc">名称 · A→Z</option>
                             </select>
-                            <div className="grid grid-cols-2 gap-3">
-                                <select
-                                    value={filters.tag}
-                                    onChange={e => setFilters({ ...filters, tag: e.target.value })}
-                                    className="input"
-                                >
-                                    <option value="All">所有标签</option>
-                                    {allTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
-                                </select>
-                                <select
-                                    value={filters.type}
-                                    onChange={e => setFilters({ ...filters, type: e.target.value as any })}
-                                    className="input"
-                                >
-                                    <option value="All">所有格式</option>
-                                    <option value="Movie">电影</option>
-                                    <option value="Series">剧集</option>
-                                    <option value="Anime">动画</option>
-                                    <option value="Documentary">纪录片</option>
-                                </select>
-                            </div>
+                            <select
+                                value={filters.tag}
+                                onChange={e => setFilters({ ...filters, tag: e.target.value })}
+                                className="input !h-11 !py-0 flex-1 basis-[112px] lg:flex-none lg:w-[128px]"
+                                aria-label="按标签筛选"
+                            >
+                                <option value="All">所有标签</option>
+                                {allTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
+                            </select>
+                            <select
+                                value={filters.type}
+                                onChange={e => setFilters({ ...filters, type: e.target.value as any })}
+                                className="input !h-11 !py-0 flex-1 basis-[112px] lg:flex-none lg:w-[124px]"
+                                aria-label="按格式筛选"
+                            >
+                                <option value="All">所有格式</option>
+                                <option value="Movie">电影</option>
+                                <option value="Series">剧集</option>
+                                <option value="Anime">动画</option>
+                                <option value="Documentary">纪录片</option>
+                            </select>
+                            <button
+                                onClick={() => setShowDuplicates(!showDuplicates)}
+                                className={`btn-glass !h-11 !px-4 shrink-0 text-[13px] ${showDuplicates ? '!text-accent' : ''}`}
+                                style={showDuplicates ? accentActiveStyle : undefined}
+                                aria-pressed={showDuplicates}
+                            >
+                                <Files size={15} /> 查重
+                            </button>
                         </div>
-                    )}
-                </div>
-
-                {showFilters && (
-                    <div className="flex items-center justify-between mt-5 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-                        <span className="text-dim text-[12px] tabular">
-                            {filteredMovies.length} 条结果
-                        </span>
-                        <button
-                            onClick={() => setShowFilterPanel(!showFilterPanel)}
-                            className={`btn-ghost ${showFilterPanel ? 'text-accent' : ''}`}
-                        >
-                            <Filter size={14} /> {showFilterPanel ? '收起筛选' : '高级筛选'}
-                        </button>
                     </div>
                 )}
             </header>
